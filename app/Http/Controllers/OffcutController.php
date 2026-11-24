@@ -33,6 +33,14 @@ class OffcutController extends Controller
             });
         }
 
+        // Only show offcuts that are either manually imported or from approved cutting logs
+        $query->where(function ($q) {
+            $q->whereDoesntHave('cuttingLogs')
+              ->orWhereHas('cuttingLogs', function ($q2) {
+                  $q2->where('approval_status', 'approved');
+              });
+        });
+
         $offcuts = $query->latest()->paginate(10)->withQueryString();
         $sites = \App\Models\ProjectSite::orderBy('site_name')->get();
 

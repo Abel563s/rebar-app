@@ -53,7 +53,7 @@ class ProjectSiteController extends Controller
     public function create()
     {
         $user = auth()->user();
-        if (!$user->isAdmin() && !$user->isSiteEngineer()) {
+        if (!$user->isAdmin() && !$user->isSiteEngineer() && !$user->isSrSiteEngineer()) {
             abort(403);
         }
         return view('admin.rebar.sites.create');
@@ -62,7 +62,7 @@ class ProjectSiteController extends Controller
     public function store(Request $request)
     {
         $user = auth()->user();
-        if (!$user->isAdmin() && !$user->isSiteEngineer()) {
+        if (!$user->isAdmin() && !$user->isSiteEngineer() && !$user->isSrSiteEngineer()) {
             abort(403);
         }
 
@@ -75,6 +75,7 @@ class ProjectSiteController extends Controller
             'steel_grade' => 'required|string|in:300,400,500,600',
             'notes' => 'nullable|string',
             'manager_id' => 'nullable|exists:users,id',
+            'sr_site_engineer_id' => 'nullable|exists:users,id',
             'amount_needed_08' => 'nullable|numeric|min:0',
             'amount_needed_10' => 'nullable|numeric|min:0',
             'amount_needed_12' => 'nullable|numeric|min:0',
@@ -103,7 +104,7 @@ class ProjectSiteController extends Controller
     public function edit(ProjectSite $site)
     {
         $user = auth()->user();
-        if (!$user->isAdmin() && !$user->isSiteEngineer()) {
+        if (!$user->isAdmin() && !$user->isSiteEngineer() && !$user->isSrSiteEngineer()) {
             abort(403);
         }
         if (!$user->isAdmin() && $site->user_id !== $user->id) {
@@ -115,7 +116,7 @@ class ProjectSiteController extends Controller
     public function update(Request $request, ProjectSite $site)
     {
         $user = auth()->user();
-        if (!$user->isAdmin() && !$user->isSiteEngineer()) {
+        if (!$user->isAdmin() && !$user->isSiteEngineer() && !$user->isSrSiteEngineer()) {
             abort(403);
         }
         if (!$user->isAdmin() && $site->user_id !== $user->id) {
@@ -131,6 +132,7 @@ class ProjectSiteController extends Controller
             'steel_grade' => 'required|string|in:300,400,500,600',
             'notes' => 'nullable|string',
             'manager_id' => 'nullable|exists:users,id',
+            'sr_site_engineer_id' => 'nullable|exists:users,id',
             'amount_needed_08' => 'nullable|numeric|min:0',
             'amount_needed_10' => 'nullable|numeric|min:0',
             'amount_needed_12' => 'nullable|numeric|min:0',

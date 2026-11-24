@@ -57,7 +57,7 @@
                         $menu[] = ['label' => 'Off-Cut Register', 'icon' => 'package-2', 'route' => 'admin.rebar.offcuts.index', 'active' => request()->routeIs('admin.rebar.offcuts.*')];
                     }
 
-                    if ($user->isApprovalOfficer() || $user->isManager() || $user->isCostControl() || $user->isStoreKeeper()) {
+                    if ($user->isApprovalOfficer() || $user->isManager() || $user->isCostControl() || $user->isStoreKeeper() || $user->isSrSiteEngineer()) {
                         $menu[] = ['label' => 'Approvals', 'icon' => 'check-square', 'route' => 'admin.rebar.approvals.index', 'active' => request()->routeIs('admin.rebar.approvals.*')];
                     }
 

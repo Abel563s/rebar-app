@@ -15,6 +15,7 @@ class ProjectSite extends Model
         'status',
         'steel_grade',
         'manager_id',
+        'sr_site_engineer_id',
         'notes',
         'amount_needed_08',
         'amount_needed_10',
@@ -58,6 +59,11 @@ class ProjectSite extends Model
     public function manager()
     {
         return $this->belongsTo(\App\Models\User::class, 'manager_id');
+    }
+
+    public function srSiteEngineer()
+    {
+        return $this->belongsTo(\App\Models\User::class, 'sr_site_engineer_id');
     }
 
     public function offcuts()

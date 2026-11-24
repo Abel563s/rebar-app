@@ -12,6 +12,7 @@ class RebarCuttingLog extends Model
 
     protected $casts = [
         'date' => 'date',
+        'approval_status' => 'string',
     ];
 
     protected static function boot()
@@ -21,6 +22,10 @@ class RebarCuttingLog extends Model
         static::creating(function ($model) {
             if (empty($model->user_id) && auth()->check()) {
                 $model->user_id = auth()->id();
+            }
+
+            if (empty($model->approval_status)) {
+                $model->approval_status = 'pending';
             }
 
             // Auto-calculate remaining length and weight

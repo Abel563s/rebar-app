@@ -31,9 +31,12 @@ class RebarReportController extends Controller
                 $totalRequestedWeight = RebarRequirement::where('site_id', $site->id)->get()->sum('total_weight') ?: 0;
 
                 $totalFabricatedLength = RebarCuttingLog::where('site_id', $site->id)
+                    ->where('approval_status', 'approved')
                     ->selectRaw('SUM(cut_length * quantity_cut) as total')
                     ->value('total') ?: 0;
-                $totalFabricatedWeight = RebarCuttingLog::where('site_id', $site->id)->sum('weight_kg') ?: 0;
+                $totalFabricatedWeight = RebarCuttingLog::where('site_id', $site->id)
+                    ->where('approval_status', 'approved')
+                    ->sum('weight_kg') ?: 0;
 
                 $scrapLength = Offcut::where('site_id', $site->id)
                     ->where('status', 'Scrap')
@@ -89,13 +92,15 @@ class RebarReportController extends Controller
 
         // 2. Monthly Trend (Total Fabrication Length & Weight)
         if (config('database.default') === 'sqlite') {
-            $monthlyTrend = RebarCuttingLog::selectRaw('strftime("%m-%Y", date) as month, SUM(cut_length * quantity_cut) as total_length, SUM(weight_kg) as total_weight')
+            $monthlyTrend = RebarCuttingLog::where('approval_status', 'approved')
+                ->selectRaw('strftime("%m-%Y", date) as month, SUM(cut_length * quantity_cut) as total_length, SUM(weight_kg) as total_weight')
                 ->groupBy('month')
                 ->orderByRaw('MIN(date)')
                 ->limit(12)
                 ->get();
         } else {
-            $monthlyTrend = RebarCuttingLog::selectRaw('DATE_FORMAT(date, "%b %Y") as month, SUM(cut_length * quantity_cut) as total_length, SUM(weight_kg) as total_weight')
+            $monthlyTrend = RebarCuttingLog::where('approval_status', 'approved')
+                ->selectRaw('DATE_FORMAT(date, "%b %Y") as month, SUM(cut_length * quantity_cut) as total_length, SUM(weight_kg) as total_weight')
                 ->groupBy('month')
                 ->orderByRaw('MIN(date)')
                 ->limit(12)
@@ -113,9 +118,12 @@ class RebarReportController extends Controller
                 $reqWeight = RebarRequirement::where('bar_diameter', $dia)->get()->sum('total_weight') ?: 0;
                 
                 $fabLength = RebarCuttingLog::where('bar_diameter', $dia)
+                    ->where('approval_status', 'approved')
                     ->selectRaw('SUM(cut_length * quantity_cut) as total')
                     ->value('total') ?: 0;
-                $fabWeight = RebarCuttingLog::where('bar_diameter', $dia)->sum('weight_kg') ?: 0;
+                $fabWeight = RebarCuttingLog::where('bar_diameter', $dia)
+                    ->where('approval_status', 'approved')
+                    ->sum('weight_kg') ?: 0;
 
                 $scrapLength = Offcut::where('bar_diameter', $dia)
                     ->where('status', 'Scrap')
@@ -144,9 +152,12 @@ class RebarReportController extends Controller
             $reqWeight = RebarRequirement::where('steel_grade', $grade)->get()->sum('total_weight') ?: 0;
 
             $fabLength = RebarCuttingLog::where('steel_grade', $grade)
+                ->where('approval_status', 'approved')
                 ->selectRaw('SUM(cut_length * quantity_cut) as total')
                 ->value('total') ?: 0;
-            $fabWeight = RebarCuttingLog::where('steel_grade', $grade)->sum('weight_kg') ?: 0;
+            $fabWeight = RebarCuttingLog::where('steel_grade', $grade)
+                ->where('approval_status', 'approved')
+                ->sum('weight_kg') ?: 0;
 
             $scrapLength = Offcut::whereHas('site', function($q) use ($grade) {
                     $q->where('steel_grade', $grade);
@@ -183,8 +194,8 @@ class RebarReportController extends Controller
         ];
         
         // Recycled/Re-use rate: percentage of cutting logs that used offcuts
-        $totalCuts = RebarCuttingLog::sum('quantity_cut') ?: 1;
-        $reusedCuts = RebarCuttingLog::whereNotNull('reused_offcut_id')->sum('quantity_cut') ?: 0;
+        $totalCuts = RebarCuttingLog::where('approval_status', 'approved')->sum('quantity_cut') ?: 1;
+        $reusedCuts = RebarCuttingLog::where('approval_status', 'approved')->whereNotNull('reused_offcut_id')->sum('quantity_cut') ?: 0;
         $global['reuse_rate_pct'] = round(($reusedCuts / $totalCuts) * 100, 1);
         
         // Average wastage percentage
@@ -193,7 +204,8 @@ class RebarReportController extends Controller
             : 0;
 
         // 6. Recent highlights (events)
-        $recentLogs = RebarCuttingLog::with('requirement', 'site', 'reusedOffcut')
+        $recentLogs = RebarCuttingLog::where('approval_status', 'approved')
+            ->with('requirement', 'site', 'reusedOffcut')
             ->latest()
             ->limit(5)
             ->get();

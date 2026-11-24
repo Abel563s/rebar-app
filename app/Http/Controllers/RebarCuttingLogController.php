@@ -188,5 +188,18 @@ class RebarCuttingLogController extends Controller
         $cuttingLog->delete();
         return redirect()->back()->with('success', 'Cutting log deleted and inventory adjusted.');
     }
+
+    public function approve(RebarCuttingLog $cuttingLog)
+    {
+        $user = auth()->user();
+        if (!$user->isSrSiteEngineer() && !$user->isAdmin()) {
+            abort(403, 'Only Sr Site Engineer or Admin can approve cutting logs.');
+        }
+
+        $cuttingLog->approval_status = 'approved';
+        $cuttingLog->save();
+
+        return redirect()->back()->with('success', 'Cutting log approved successfully.');
+    }
 }
 

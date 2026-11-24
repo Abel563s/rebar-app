@@ -155,6 +155,14 @@
                             @endforeach
                         </select>
 
+                        <label class="block text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-3">Sr Site Engineer (Assign)</label>
+                        <select name="sr_site_engineer_id" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all font-bold text-slate-700 text-sm">
+                            <option value="">-- No Sr Site Engineer --</option>
+                            @foreach(\App\Models\User::where('role','sr_site_engineer')->get() as $u)
+                                <option value="{{ $u->id }}" {{ old('sr_site_engineer_id', $site->sr_site_engineer_id) == $u->id ? 'selected' : '' }}>{{ $u->name }} ({{ $u->email }})</option>
+                            @endforeach
+                        </select>
+
                         <label
                             class="block text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-3">Notes</label>
                         <textarea name="notes" rows="3" placeholder="Additional details about the site..."

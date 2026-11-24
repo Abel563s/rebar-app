@@ -101,6 +101,7 @@
                                 <th class="px-4 py-2.5 text-[10px] font-black text-white uppercase tracking-[0.2em]">Cutting Geometry</th>
                                 <th class="px-4 py-2.5 text-[10px] font-black text-white uppercase tracking-[0.2em]">Off-Cut / Reusable</th>
                                 <th class="px-4 py-2.5 text-[10px] font-black text-white uppercase tracking-[0.2em]">Usage / Location</th>
+                                <th class="px-4 py-2.5 text-[10px] font-black text-white uppercase tracking-[0.2em]">Approval</th>
                                 <th class="px-4 py-2.5 text-[10px] font-black text-white uppercase tracking-[0.2em] text-right">Actions</th>
                             </tr>
                         </thead>
@@ -200,12 +201,29 @@
                                         <p class="text-[9px] text-slate-400 italic">{{ Str::limit($log->remarks, 20) }}</p>
                                     @endif
                                 </td>
+                                <td class="px-4 py-2.5">
+                                    @if($log->approval_status === 'pending')
+                                        <span class="px-2.5 py-1 bg-amber-50 text-amber-600 rounded-lg font-black text-[9px] uppercase tracking-wider">Pending</span>
+                                    @elseif($log->approval_status === 'approved')
+                                        <span class="px-2.5 py-1 bg-emerald-50 text-emerald-600 rounded-lg font-black text-[9px] uppercase tracking-wider">Approved</span>
+                                    @else
+                                        <span class="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg font-black text-[9px] uppercase tracking-wider">{{ $log->approval_status }}</span>
+                                    @endif
+                                </td>
                                 <td class="px-4 py-2.5 text-right">
                                     <div class="flex items-center justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-all">
                                         @if($log->requirement && $log->requirement->site_id)
                                             <a href="{{ route('admin.rebar.sites.show', $log->requirement->site_id) }}" class="px-4 py-2 bg-cyan-50 text-cyan-600 rounded-xl font-bold text-xs hover:bg-cyan-100 transition-all">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M20 7V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v19a1 1 0 0 0 1.06.89"/><path d="M14 13h1.5a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.5-.5H14v7.5z"/><path d="M2 10h10"/></svg> View Site
                                             </a>
+                                        @endif
+                                        @if($log->approval_status === 'pending' && (auth()->user()->isSrSiteEngineer() || auth()->user()->isAdmin()))
+                                            <form action="{{ route('admin.rebar.cutting-logs.approve', $log) }}" method="POST" class="inline">
+                                                @csrf @method('PATCH')
+                                                <button type="submit" class="px-4 py-2 bg-emerald-50 text-emerald-600 rounded-xl font-bold text-xs hover:bg-emerald-100 transition-all">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><polyline points="20 6 9 17 4 12"/></svg> Approve
+                                                </button>
+                                            </form>
                                         @endif
                                         @if($log->user_id === auth()->id())
                                             <form action="{{ route('admin.rebar.cutting-logs.destroy', $log) }}" method="POST" onsubmit="return confirm('Delete this cutting log? This will also adjust inventory accordingly.')" class="inline">
@@ -220,7 +238,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-4 py-10 text-center">
+                                <td colspan="7" class="px-4 py-10 text-center">
                                     <div class="flex flex-col items-center">
                                         <div class="w-12 h-12 bg-slate-50 rounded-xl flex items-center justify-center mb-2">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-slate-300"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/></svg>
