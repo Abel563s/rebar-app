@@ -25,7 +25,7 @@ class RebarRequirementImport implements ToModel, WithHeadingRow, WithValidation,
     {
         $service = app(RebarService::class);
 
-        $barDiameter = (int) $row['bar_diameter'];
+        $barDiameter = (float) $row['bar_diameter'];
         $requiredLength = (float) $row['required_length'];
         $quantity = (int) $row['quantity'];
 
@@ -52,7 +52,7 @@ class RebarRequirementImport implements ToModel, WithHeadingRow, WithValidation,
         return [
             'site_id' => 'required|exists:project_sites,id',
             'structural_element' => 'required|string|max:255',
-            'bar_diameter' => 'required|integer|min:1',
+            'bar_diameter' => 'required|numeric|min:0.001',
             'steel_grade' => 'required|in:300,400,500,600',
             'required_length' => 'required|numeric|min:0.001',
             'quantity' => 'required|integer|min:1',

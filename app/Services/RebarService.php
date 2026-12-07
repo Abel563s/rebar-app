@@ -75,7 +75,7 @@ class RebarService
      * Calculate weight in KG based on diameter and length.
      * Formula: (D^2 * L) / 162
      */
-    public function calculateWeight(int $diameter, float $lengthMt, int $quantity = 1): float
+    public function calculateWeight(float $diameter, float $lengthMt, int $quantity = 1): float
     {
         if ($diameter <= 0 || $lengthMt <= 0) return 0;
         return (($diameter * $diameter * $lengthMt) / 162) * $quantity;
